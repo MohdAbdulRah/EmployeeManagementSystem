@@ -1,0 +1,1 @@
+live video :- https://www.linkedin.com/posts/mohd-abdul-rahman-776479285_softwaredevelopment-geofencing-attendancesystem-activity-7401112677441396736-TUO5?utm_source=share&utm_medium=member_android&rcm=ACoAAEVNeAoBrAQmjP1uZdSKO-TUdYU-V1wF1MU
