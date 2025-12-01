@@ -366,6 +366,82 @@ export default function DashboardQ() {
 }
 
 // CameraScreen component stays the same (unchanged)
+const CameraScreen = ({ onPhotoTaken, onCancel }) => {
+  const cameraRef = useRef(null);
+  const [permission, requestPermission] = useCameraPermissions();
+  const [facing, setFacing] = useState('front');
+
+  useEffect(() => {
+    if (!permission) {
+      requestPermission();
+    }
+  }, [permission]);
+
+  const takePicture = async () => {
+    if (!cameraRef.current) return;
+    try {
+      const photo = await cameraRef.current.takePictureAsync({ 
+        quality: 0.8,
+        skipProcessing: true 
+      });
+      onPhotoTaken(photo);
+    } catch (e) {
+      Alert.alert('Error', 'Failed to take photo');
+    }
+  };
+
+  const toggleCameraFacing = () => {
+    setFacing(current => (current === 'back' ? 'front' : 'back'));
+  };
+
+  if (!permission) return <View style={{ flex: 1, backgroundColor: 'black' }} />;
+  
+  if (!permission.granted) {
+    return (
+      <View style={{ flex: 1, backgroundColor: 'black', justifyContent: 'center', alignItems: 'center' }}>
+        <Text style={{ color: 'white', marginBottom: 20 }}>Permission needed</Text>
+        <TouchableOpacity onPress={requestPermission} style={{ padding: 10, backgroundColor: '#3b82f6', borderRadius: 5 }}>
+          <Text style={{ color: 'white' }}>Grant Permission</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
+  return (
+    <View style={{ flex: 1 }}>
+      <CameraView 
+        style={{ flex: 1 }} 
+        ref={cameraRef} 
+        facing={facing}
+      >
+        <View style={{ flex: 1, justifyContent: 'flex-end', paddingBottom: 60 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', paddingHorizontal: 20 }}>
+            <TouchableOpacity 
+              onPress={onCancel} 
+              style={{ backgroundColor: 'rgba(0,0,0,0.6)', padding: 15, borderRadius: 50 }}
+            >
+              <Text style={{ color: 'white', fontWeight: 'bold' }}>Cancel</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity 
+              onPress={takePicture} 
+              style={{ width: 80, height: 80, borderRadius: 40, borderWidth: 6, borderColor: 'white', backgroundColor: 'rgba(255,255,255,0.3)', justifyContent: 'center', alignItems: 'center' }}
+            >
+              <View style={{ width: 65, height: 65, borderRadius: 33, backgroundColor: 'white' }} />
+            </TouchableOpacity>
+
+            <TouchableOpacity 
+              onPress={toggleCameraFacing} 
+              style={{ backgroundColor: 'rgba(0,0,0,0.6)', padding: 12, borderRadius: 50 }}
+            >
+              <Ionicons name="camera-reverse" size={28} color="white" />
+            </TouchableOpacity>
+          </View>
+        </View>
+      </CameraView>
+    </View>
+  );
+};
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
